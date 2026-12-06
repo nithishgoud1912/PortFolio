@@ -56,8 +56,7 @@ export default function Navbar({ theme, onTheme, onSearch }) {
   function goTo(id) {
     setOpen(false)
     if (location.pathname !== '/') {
-      sessionStorage.setItem('scrollTarget', id)
-      navigate('/')
+      navigate('/', { state: { section: id } })
     } else scrollTo(id)
   }
   return <header className="site-header" ref={headerRef}>

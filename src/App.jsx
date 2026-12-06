@@ -33,9 +33,8 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   useEffect(() => {
-    const scrollTarget = sessionStorage.getItem('scrollTarget')
-    if (location.pathname === '/' && scrollTarget) {
-      sessionStorage.removeItem('scrollTarget')
+    const scrollTarget = location.state?.section
+    if (location.pathname === '/' && typeof scrollTarget === 'string' && document.getElementById(scrollTarget)) {
       scrollTo(scrollTarget)
     } else {
       scrollTo(0, { immediate: true })
@@ -43,7 +42,7 @@ export default function App() {
     const article = blogArticles.find(item => location.pathname === `/blog/${item.slug}`)
     const title = article?.title || (location.pathname.startsWith('/blog') ? 'Writing' : 'AI Engineer & Backend Developer')
     document.title = `${title} · Nithish Kumar Goud`
-  }, [location.pathname, scrollTo])
+  }, [location.pathname, location.state, scrollTo])
 
   // Keep section jumps separate from the hash router used by GitHub Pages.
   function handleSectionLink(event) {

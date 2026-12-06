@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { FiSearch, FiArrowUpRight, FiX } from 'react-icons/fi'
 import { useSmoothScroll } from './SmoothScroll'
 
@@ -17,6 +17,7 @@ export default function QuickNav({ open, onClose }) {
   const search = useRef(null)
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const scrollTo = useSmoothScroll()
   useEffect(() => {
     if (open) { setQuery(''); dialog.current.showModal(); search.current.focus() }
@@ -26,15 +27,8 @@ export default function QuickNav({ open, onClose }) {
     dialog.current.close()
     onClose()
     if (target.startsWith('/')) navigate(target)
-    else {
-      sessionStorage.setItem('scrollTarget', target)
-      navigate('/')
-      const element = document.getElementById(target)
-      if (element) {
-        sessionStorage.removeItem('scrollTarget')
-        scrollTo(element)
-      }
-    }
+    else if (pathname === '/') scrollTo(target)
+    else navigate('/', { state: { section: target } })
   }
   const results = destinations.filter(item => item.join(' ').toLowerCase().includes(query.toLowerCase()))
   return <dialog ref={dialog} className="quick-dialog" onClose={onClose} aria-labelledby="quick-title" onClick={event => { if (event.target === event.currentTarget) onClose() }}>
